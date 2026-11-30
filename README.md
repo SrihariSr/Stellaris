@@ -54,12 +54,12 @@ and $f_i$ the PDCSAP flux.
 **Preprocessing** (identical for Kepler and TESS):
 
 1. Drop cadences with a non-zero quality flag.
-2. Normalise each Kepler quarter (or TESS sector) to unit median: $f_i \leftarrow f_i / \operatorname{med}(f)$.
+2. Normalise each Kepler quarter (or TESS sector) to unit median: $f_i \leftarrow f_i / \mathop{\mathrm{med}}(f)$.
 3. One-sided $5\sigma$ clip that removes upward outliers (flares) but never downward ones (transits).
 4. Detrend with a running median of window $w = 1.0$ d ([wotan](https://github.com/hippke/wotan)):
 
 $$
-\tilde f_i = \frac{f_i}{\operatorname{med}\lbrace f_j : \lvert t_j - t_i \rvert \le w/2 \rbrace} - 1 .
+\tilde f_i = \frac{f_i}{\mathop{\mathrm{med}}\lbrace f_j : \lvert t_j - t_i \rvert \le w/2 \rbrace} - 1 .
 $$
 
 **Ephemeris.** A transit hypothesis is $\theta = (P, t_0, D)$: period, mid-transit epoch and
@@ -78,15 +78,15 @@ With $\mathcal P(P_k)$ the BLS power at the best duration for $P_k$, the **BLS S
 power relative to the median over the grid:
 
 $$
-\mathrm{S/N}_{\mathrm{BLS}} = \frac{\max_k \mathcal P(P_k)}{\operatorname{med}_k \mathcal P(P_k)} .
+\mathrm{S/N}_{\mathrm{BLS}} = \frac{\max_k \mathcal P(P_k)}{\mathop{\mathrm{med}}_k \mathcal P(P_k)} .
 $$
 
 This is a detection statistic, not a photometric signal-to-noise ratio.
 
-**Phase folding.** Each cadence maps to a phase in $[-\tfrac12, \tfrac12)$ with the transit at 0:
+**Phase folding.** Each cadence maps to a phase in $[-\frac12, \frac12)$ with the transit at 0:
 
 $$
-\phi_i = \frac{(t_i - t_0) \bmod P}{P}, \qquad \phi_i \leftarrow \phi_i - \mathbb 1[\phi_i > \tfrac12].
+\phi_i = \frac{(t_i - t_0) \bmod P}{P}, \qquad \phi_i \leftarrow \phi_i - \mathbb{1}[\phi_i > \frac12].
 $$
 
 **Views.** Bin $\tilde f$ by phase, take the median of each bin, and fill empty bins by linear
@@ -94,10 +94,10 @@ interpolation from their neighbours.
 
 | View | Bins | Phase range |
 |---|---|---|
-| Global $v_G$ | 2,001 | $[-\tfrac12, \tfrac12)$, the whole orbit |
+| Global $v_G$ | 2,001 | $[-\frac12, \frac12)$, the whole orbit |
 | Local $v_L$ | 201 | $\lvert\phi\rvert < h$, with $h = 4D/P$ ($\pm 4$ transit durations) |
 
-The local view exists only if $h < \tfrac12$, that is $D < P/8$, and the window holds at least
+The local view exists only if $h < \frac12$, that is $D < P/8$, and the window holds at least
 $\lfloor 201/4 \rfloor = 50$ cadences. When the search returns a duration too long for its period,
 view construction fails. This single condition accounts for 1,524 of the 1,526 losses in the
 faint-star regime R3 (Appendix H of the paper).
@@ -110,7 +110,7 @@ Each binned view $v \in \mathbb R^m$ is centred on its median and divided by the
 minimum:
 
 $$
-N(v) = \frac{v - \operatorname{med}(v)}{s(v)}, \qquad s(v) = \bigl\lvert \min_j \bigl(v_j - \operatorname{med}(v)\bigr) \bigr\rvert ,
+N(v) = \frac{v - \mathop{\mathrm{med}}(v)}{s(v)}, \qquad s(v) = \bigl\lvert \min_j \bigl(v_j - \mathop{\mathrm{med}}(v)\bigr) \bigr\rvert ,
 $$
 
 so $\min_j N(v)_j = -1$ for every input. This is standard in this model family (Shallue and
@@ -120,7 +120,7 @@ Vanderburg 2018; Yu et al. 2019), and it is implemented in `_normalise()` in
 **Invariance.** For any $c > 0$ and constant $a$,
 
 $$
-N(c\thinspace v + a\mathbf 1) = \frac{c\thinspace (v - \operatorname{med} v)}{c\thinspace  s(v)} = N(v) .
+N(c v + a\mathbf{1}) = \frac{c (v - \mathop{\mathrm{med}} v)}{c s(v)} = N(v) .
 $$
 
 Absolute depth therefore cannot be recovered from the views.
@@ -129,7 +129,7 @@ Absolute depth therefore cannot be recovered from the views.
 plus noise $\varepsilon$ with per-bin scatter $\sigma$:
 
 $$
-v = -\delta\thinspace  u + \varepsilon \quad\Longrightarrow\quad
+v = -\delta  u + \varepsilon \quad\Longrightarrow\quad
 N(v) \approx -u + \frac{\varepsilon}{\delta}\quad (\text{when } \delta \gg \sigma).
 $$
 
@@ -170,7 +170,7 @@ five blocks ($1\to16\to32\to64\to128\to256$); the local branch stacks two ($1\to
 outputs have width 15,104 (global) and 1,536 (local). The classifier is
 
 $$
-p(\text{planet}\mid x) = \sigma\Bigl(h\bigl(\bigl[\thinspace g(N(v_G));\ \ell(N(v_L));\ z\thinspace \bigr]\bigr)\Bigr),
+p(\text{planet}\mid x) = \sigma\Bigl(h\bigl(\bigl[ g(N(v_G));\ \ell(N(v_L));\ z \bigr]\bigr)\Bigr),
 $$
 
 where $g$ and $\ell$ are the two branches, $z$ is an optional scalar vector (empty for the released
@@ -187,7 +187,7 @@ Weighted binary cross-entropy over the training set, with positive weight
 $w_+ = n_-/n_+ \approx 1.46$:
 
 $$
-\mathcal L = -\frac1n \sum_{i=1}^{n} \Bigl[\thinspace  w_+\thinspace  y_i \log p_i + (1 - y_i)\log(1 - p_i) \Bigr].
+\mathcal L = -\frac1n \sum_{i=1}^{n} \Bigl[  w_+  y_i \log p_i + (1 - y_i)\log(1 - p_i) \Bigr].
 $$
 
 | Setting | Value |
@@ -224,7 +224,7 @@ $\delta_{\mathrm{even}}$ the absolute median in-transit flux of the odd- and eve
 
 $$
 V_{\mathrm{depth}} : \ \delta \le 0.03, \qquad
-V_{\mathrm{oe}} : \ \frac{\lvert \delta_{\mathrm{odd}} - \delta_{\mathrm{even}} \rvert}{\tfrac12(\delta_{\mathrm{odd}} + \delta_{\mathrm{even}})} \le 0.15, \qquad
+V_{\mathrm{oe}} : \ \frac{\lvert \delta_{\mathrm{odd}} - \delta_{\mathrm{even}} \rvert}{\frac12(\delta_{\mathrm{odd}} + \delta_{\mathrm{even}})} \le 0.15, \qquad
 V = V_{\mathrm{depth}} \wedge V_{\mathrm{oe}} .
 $$
 
@@ -235,17 +235,17 @@ A target is **recovered** if $p \ge 0.5 \wedge V$ and **endorsed** if $p \ge 0.9
 The highest-ranked endorsements with $\mathrm{S/N}_{\mathrm{BLS}} \ge 10$ are screened by four checks
 in [`scripts/validate_candidates.py`](scripts/validate_candidates.py).
 
-1. **Secondary eclipse.** Median flux within half a duration of phase $\pm\tfrac12$, against an
+1. **Secondary eclipse.** Median flux within half a duration of phase $\pm\frac12$, against an
    out-of-transit baseline with standard error $\sigma_{\mathrm{base}}/\sqrt{n_{\mathrm{sec}}}$.
    Flag if the dip is more than $3\sigma$ deep.
 2. **Instrumental period.** With $\mathcal S = \lbrace 1, 2, 6.85, 13.7, 27.4 \rbrace$ d, flag if
    $$
-   \exists\thinspace  S \in \mathcal S,\ m \in \lbrace \tfrac12, 1, 2, 3 \rbrace :\quad \frac{\lvert P - mS \rvert}{mS} < 0.05 .
+   \exists  S \in \mathcal S,\ m \in \lbrace \frac12, 1, 2, 3 \rbrace :\quad \frac{\lvert P - mS \rvert}{mS} < 0.05 .
    $$
 3. **Residual alias.** Mask the primary transit, rerun BLS on the residuals, and flag if the
    strongest residual power exceeds half the primary's.
 4. **Reproduction.** Split the light curve into segments at gaps longer than 5 d. The transit
-   reproduces if at least $\max(2, \lceil 0.6\thinspace n_{\mathrm{seg}} \rceil)$ segments show an in-transit
+   reproduces if at least $\max(2, \lceil 0.6 n_{\mathrm{seg}} \rceil)$ segments show an in-transit
    median below $-10^{-4}$.
 
 This is screening, not validation. It computes no false-positive probability and is no substitute
@@ -262,8 +262,8 @@ Models differ in calibration, so each is compared at its own threshold $t^\star$
 chosen so that the model passes the same fraction of R1 planets as the released model does at 0.5:
 
 $$
-\frac{1}{\lvert \mathrm{R1} \rvert} \sum_{j \in \mathrm{R1}} \mathbb 1\bigl[p_j \ge t^\star\bigr]
-= \frac{1}{\lvert \mathrm{R1} \rvert} \sum_{j \in \mathrm{R1}} \mathbb 1\bigl[p^{\mathrm{rel}}_j \ge 0.5\bigr] = 0.741 .
+\frac{1}{\lvert \mathrm{R1} \rvert} \sum_{j \in \mathrm{R1}} \mathbb{1}\bigl[p_j \ge t^\star\bigr]
+= \frac{1}{\lvert \mathrm{R1} \rvert} \sum_{j \in \mathrm{R1}} \mathbb{1}\bigl[p^{\mathrm{rel}}_j \ge 0.5\bigr] = 0.741 .
 $$
 
 ---
@@ -485,14 +485,14 @@ $$
 The scaled semi-major axis follows from Kepler's third law, with $M_\star = g R_\star^2 / G$:
 
 $$
-\frac{a}{R_\star} = \left(\frac{g\thinspace P^2}{4\pi^2 R_\star}\right)^{1/3} .
+\frac{a}{R_\star} = \left(\frac{g P^2}{4\pi^2 R_\star}\right)^{1/3} .
 $$
 
 $R_\star$ and $\log g$ come from the TIC where available (3,452 injections) and are solar otherwise.
 The circular-orbit duration is
 
 $$
-T_{14} = \frac{P}{\pi}\arcsin\negthinspace \left(\frac{\sqrt{(1 + R_p/R_\star)^2 - b^2}}{(a/R_\star)\sin i}\right),
+T_{14} = \frac{P}{\pi}\arcsin \left(\frac{\sqrt{(1 + R_p/R_\star)^2 - b^2}}{(a/R_\star)\sin i}\right),
 \qquad \cos i = \frac{b}{a/R_\star} .
 $$
 
@@ -500,7 +500,7 @@ Completeness is binned by white-noise **expected S/N**:
 
 $$
 \mathrm{S/N}_{\mathrm{exp}} = \frac{\delta_{\mathrm{real}}}{\hat\sigma}\sqrt{n_{\mathrm{in}}},
-\qquad \hat\sigma = 1.4826\ \operatorname{MAD}(\tilde f) ,
+\qquad \hat\sigma = 1.4826\ \mathop{\mathrm{MAD}}(\tilde f) ,
 $$
 
 where $\delta_{\mathrm{real}}$ is the depth realised in the light curve and $n_{\mathrm{in}}$ the
@@ -539,12 +539,12 @@ $x_{b,1..n_b}$ (sample standard deviations $s_a$, $s_b$ with ddof = 1):
 $$
 \Delta = \bar x_b - \bar x_a, \qquad
 \mathrm{SE} = \sqrt{\frac{s_a^2}{n_a} + \frac{s_b^2}{n_b}}, \qquad
-\nu = \frac{\mathrm{SE}^4}{\dfrac{(s_a^2/n_a)^2}{n_a - 1} + \dfrac{(s_b^2/n_b)^2}{n_b - 1}},
+\nu = \frac{\mathrm{SE}^4}{\frac{(s_a^2/n_a)^2}{n_a - 1} + \frac{(s_b^2/n_b)^2}{n_b - 1}},
 $$
 
 $$
-\mathrm{CI}_{95} = \Delta \pm t_{0.975,\thinspace \nu}\thinspace \mathrm{SE}, \qquad
-p = 2\thinspace \Pr\bigl[T_\nu > \lvert \Delta \rvert / \mathrm{SE}\bigr] .
+\mathrm{CI}_{95} = \Delta \pm t_{0.975, \nu} \mathrm{SE}, \qquad
+p = 2 \Pr\bigl[T_\nu > \lvert \Delta \rvert / \mathrm{SE}\bigr] .
 $$
 
 This is Welch's unequal-variance $t$-test. `tests/camera_ready/test_welch_ci.py` checks the
@@ -555,7 +555,7 @@ information. With $b$ targets lost to the classifier only and $c$ lost to vettin
 $H_0$ either is equally likely:
 
 $$
-p = \min\negthinspace \left(1,\ 2\sum_{k=0}^{\min(b,c)} \binom{b+c}{k} 2^{-(b+c)}\right).
+p = \min \left(1,\ 2\sum_{k=0}^{\min(b,c)} \binom{b+c}{k} 2^{-(b+c)}\right).
 $$
 
 For R1, $b = 179$ and $c = 131$ give $p = 0.007$.
