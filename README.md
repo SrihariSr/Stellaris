@@ -120,7 +120,7 @@ Vanderburg 2018; Yu et al. 2019), and it is implemented in `_normalise()` in
 **Invariance.** For any $c > 0$ and constant $a$,
 
 $$
-N(c\,v + a\mathbf 1) = \frac{c\,(v - \operatorname{med} v)}{c\, s(v)} = N(v) .
+N(c\thinspace v + a\mathbf 1) = \frac{c\thinspace (v - \operatorname{med} v)}{c\thinspace  s(v)} = N(v) .
 $$
 
 Absolute depth therefore cannot be recovered from the views.
@@ -129,7 +129,7 @@ Absolute depth therefore cannot be recovered from the views.
 plus noise $\varepsilon$ with per-bin scatter $\sigma$:
 
 $$
-v = -\delta\, u + \varepsilon \quad\Longrightarrow\quad
+v = -\delta\thinspace  u + \varepsilon \quad\Longrightarrow\quad
 N(v) \approx -u + \frac{\varepsilon}{\delta}\quad (\text{when } \delta \gg \sigma).
 $$
 
@@ -170,7 +170,7 @@ five blocks ($1\to16\to32\to64\to128\to256$); the local branch stacks two ($1\to
 outputs have width 15,104 (global) and 1,536 (local). The classifier is
 
 $$
-p(\text{planet}\mid x) = \sigma\Bigl(h\bigl(\bigl[\,g(N(v_G));\ \ell(N(v_L));\ z\,\bigr]\bigr)\Bigr),
+p(\text{planet}\mid x) = \sigma\Bigl(h\bigl(\bigl[\thinspace g(N(v_G));\ \ell(N(v_L));\ z\thinspace \bigr]\bigr)\Bigr),
 $$
 
 where $g$ and $\ell$ are the two branches, $z$ is an optional scalar vector (empty for the released
@@ -187,7 +187,7 @@ Weighted binary cross-entropy over the training set, with positive weight
 $w_+ = n_-/n_+ \approx 1.46$:
 
 $$
-\mathcal L = -\frac1n \sum_{i=1}^{n} \Bigl[\, w_+\, y_i \log p_i + (1 - y_i)\log(1 - p_i) \Bigr].
+\mathcal L = -\frac1n \sum_{i=1}^{n} \Bigl[\thinspace  w_+\thinspace  y_i \log p_i + (1 - y_i)\log(1 - p_i) \Bigr].
 $$
 
 | Setting | Value |
@@ -240,12 +240,12 @@ in [`scripts/validate_candidates.py`](scripts/validate_candidates.py).
    Flag if the dip is more than $3\sigma$ deep.
 2. **Instrumental period.** With $\mathcal S = \lbrace 1, 2, 6.85, 13.7, 27.4 \rbrace$ d, flag if
    $$
-   \exists\, S \in \mathcal S,\ m \in \lbrace \tfrac12, 1, 2, 3 \rbrace :\quad \frac{\lvert P - mS \rvert}{mS} < 0.05 .
+   \exists\thinspace  S \in \mathcal S,\ m \in \lbrace \tfrac12, 1, 2, 3 \rbrace :\quad \frac{\lvert P - mS \rvert}{mS} < 0.05 .
    $$
 3. **Residual alias.** Mask the primary transit, rerun BLS on the residuals, and flag if the
    strongest residual power exceeds half the primary's.
 4. **Reproduction.** Split the light curve into segments at gaps longer than 5 d. The transit
-   reproduces if at least $\max(2, \lceil 0.6\,n_{\mathrm{seg}} \rceil)$ segments show an in-transit
+   reproduces if at least $\max(2, \lceil 0.6\thinspace n_{\mathrm{seg}} \rceil)$ segments show an in-transit
    median below $-10^{-4}$.
 
 This is screening, not validation. It computes no false-positive probability and is no substitute
@@ -263,7 +263,7 @@ chosen so that the model passes the same fraction of R1 planets as the released 
 
 $$
 \frac{1}{\lvert \mathrm{R1} \rvert} \sum_{j \in \mathrm{R1}} \mathbb 1\bigl[p_j \ge t^\star\bigr]
-= \frac{1}{\lvert \mathrm{R1} \rvert} \sum_{j \in \mathrm{R1}} \mathbb 1\bigl[p^{\mathrm{rel}}_j \ge 0.5\bigr] = 74.1\% .
+= \frac{1}{\lvert \mathrm{R1} \rvert} \sum_{j \in \mathrm{R1}} \mathbb 1\bigl[p^{\mathrm{rel}}_j \ge 0.5\bigr] = 0.741 .
 $$
 
 ---
@@ -285,7 +285,7 @@ $$
 | CNN, local view only | 1,322,097 | 0.938 ± 0.004 | 0.955 ± 0.002 | 0.666 ± 0.038 |
 | CNN, both views | 9,712,481 | 0.956 ± 0.004 | 0.967 ± 0.003 | 0.764 ± 0.051 |
 
-&dagger; Near-constant output in all ten seeds. R@95%P is the highest recall at $\ge 95\%$ precision.
+&dagger; Near-constant output in all ten seeds. R@95%P is the highest recall at 95% precision or better.
 
 **Ablation.** Without batch normalisation, local-only and both-view models are indistinguishable:
 the difference is $+0.0005$, 95% CI $[-0.004, +0.005]$, Welch $p = 0.83$. Training for 100 epochs
@@ -333,8 +333,8 @@ classifier alone and 107 to both.
 **Per-stage loss rates** at the default operating point:
 
 $$
-\hat\pi_{\mathrm{clf}} = \frac{\#\lbrace p < 0.5 \rbrace}{1102} = \frac{286}{1102} = 26.0\%, \qquad
-\hat\pi_{\mathrm{vet}} = \frac{\#\lbrace \neg V \rbrace}{1102} = \frac{238}{1102} = 21.6\% .
+\hat\pi_{\mathrm{clf}} = \frac{\lvert \lbrace j : p_j < 0.5 \rbrace \rvert}{1102} = \frac{286}{1102} = 0.260, \qquad
+\hat\pi_{\mathrm{vet}} = \frac{\lvert \lbrace j : \neg V_j \rbrace \rvert}{1102} = \frac{238}{1102} = 0.216 .
 $$
 
 The vetting losses split as 215 odd-even and 28 depth cap, five of them both. The stages act on the
@@ -403,10 +403,10 @@ If BLS periods were log-uniform on the search range $[0.5, 20]$ d, the expected 
 would be
 
 $$
-\Pr[P \in \mathcal B] = \frac{\ln(15.07/12.33)}{\ln(20/0.5)} = \frac{\ln(1.1/0.9)}{\ln 40} \approx 5.4\% .
+\Pr[P \in \mathcal B] = \frac{\ln(15.07/12.33)}{\ln(20/0.5)} = \frac{\ln(1.1/0.9)}{\ln 40} \approx 0.054 .
 $$
 
-The observed share is $197/474 = 41.6\%$, a **7.6-fold excess**. The band contains all four targets
+The observed share is 197/474 = 41.6%, a **7.6-fold excess**. The band contains all four targets
 scoring above 0.9 and six of the top eight.
 
 <p align="center">
@@ -485,14 +485,14 @@ $$
 The scaled semi-major axis follows from Kepler's third law, with $M_\star = g R_\star^2 / G$:
 
 $$
-\frac{a}{R_\star} = \left(\frac{g\,P^2}{4\pi^2 R_\star}\right)^{1/3} .
+\frac{a}{R_\star} = \left(\frac{g\thinspace P^2}{4\pi^2 R_\star}\right)^{1/3} .
 $$
 
 $R_\star$ and $\log g$ come from the TIC where available (3,452 injections) and are solar otherwise.
 The circular-orbit duration is
 
 $$
-T_{14} = \frac{P}{\pi}\arcsin\!\left(\frac{\sqrt{(1 + R_p/R_\star)^2 - b^2}}{(a/R_\star)\sin i}\right),
+T_{14} = \frac{P}{\pi}\arcsin\negthinspace \left(\frac{\sqrt{(1 + R_p/R_\star)^2 - b^2}}{(a/R_\star)\sin i}\right),
 \qquad \cos i = \frac{b}{a/R_\star} .
 $$
 
@@ -543,8 +543,8 @@ $$
 $$
 
 $$
-\text{95\% CI} = \Delta \pm t_{0.975,\,\nu}\,\mathrm{SE}, \qquad
-p = 2\,\Pr\bigl[T_\nu > \lvert \Delta \rvert / \mathrm{SE}\bigr] .
+\mathrm{CI}_{95} = \Delta \pm t_{0.975,\thinspace \nu}\thinspace \mathrm{SE}, \qquad
+p = 2\thinspace \Pr\bigl[T_\nu > \lvert \Delta \rvert / \mathrm{SE}\bigr] .
 $$
 
 This is Welch's unequal-variance $t$-test. `tests/camera_ready/test_welch_ci.py` checks the
@@ -555,7 +555,7 @@ information. With $b$ targets lost to the classifier only and $c$ lost to vettin
 $H_0$ either is equally likely:
 
 $$
-p = \min\!\left(1,\ 2\sum_{k=0}^{\min(b,c)} \binom{b+c}{k} 2^{-(b+c)}\right).
+p = \min\negthinspace \left(1,\ 2\sum_{k=0}^{\min(b,c)} \binom{b+c}{k} 2^{-(b+c)}\right).
 $$
 
 For R1, $b = 179$ and $c = 131$ give $p = 0.007$.
@@ -604,7 +604,7 @@ Candidates surfaced by this pipeline are worth investigating, not declaring disc
 ```
 ├── src/stellaris/
 │   ├── fetch.py, tess_fetch.py          # Kepler and TESS light-curve download (lightkurve)
-│   ├── preprocess.py, tess_preprocess.py# quality mask, 5σ upper clip, 1.0 d running-median detrend
+│   ├── preprocess.py, tess_preprocess.py  # quality mask, 5σ upper clip, 1.0 d running-median detrend
 │   ├── bls_search.py                    # BLS over 50,000 log-spaced periods; S/N = peak / median power
 │   ├── views.py                         # phase folding, binning, N(v) normalisation (Section 2)
 │   ├── model.py                         # StellarisNetwork: use_global / use_local, batch_norm,
